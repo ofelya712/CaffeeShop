@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ofelya Karapetyan">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Delicious coffee made with passion. Visit our cafe!">
+    <title>Ադմին Պանել - Aroma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6f4e37;
+            --primary-light: #8d6e5a;
+            --accent: #d35400;
+            --bg: #f8f5f2;
+            --card: #ffffff;
+            --text: #2c1e18;
+            --border: #e0d6cf;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a120f;
+            --card: #2d1f19;
+            --text: #f5e6e0;
+            --border: #4a3329;
+            --primary-light: #a07c63;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        nav { display: none; } 
+        
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .form-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            height: fit-content;
+        }
+
+        .form-card h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        textarea { resize: vertical; }
+
+        .cta-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 1rem;
+        }
+
+        .cta-btn:hover { background: var(--primary-light); }
+        .delete-btn { background: var(--error); margin-left: 1rem; }
+        .delete-btn:hover { background: #c0392b; }
+
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .menu-table th, .menu-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .menu-table th {
+            background: var(--primary-light);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .menu-table tr:hover {
+            background: rgba(111, 78, 55, 0.05); /* Թեթև ֆոն */
+            cursor: pointer;
+        }
+
+        .action-btns button {
+            padding: 0.4rem 0.8rem;
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .message {
+            margin-top: 1rem;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Ադմինիստրատիվ Պանել</h1>
+        <p id="admin-info" style="margin-top: 5px;"></p>
+        <button onclick="logout()" style="position: absolute; top: 1.5rem; right: 1rem; background: var(--error); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 500;">Դուրս գալ</button>
+    </header>
+
+    <main>
+        <div id="auth-check" style="text-align: center; color: var(--error); font-size: 1.2rem;">
+            Սխալ: Դուք ադմինիստրատոր չեք կամ մուտք չեք գործել։
+        </div>
+        
+        <div class="admin-layout" id="admin-content" style="display: none;">
+            
+            <div class="form-card">
+                <h2 id="form-title">Ավելացնել Նոր Կետ</h2>
+                <form id="menu-form">
+                    <input type="hidden" id="item-id">
+                    
+                    <div class="form-group">
+                        <label for="name">Անուն *</label>
+                        <input type="text" id="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Կատեգորիա *</label>
+                        <select id="category" required>
+                            <option value="Սուրճ">Սուրճ</option>
+                            <option value="Թխվածքներ">Թխվածքներ</option>
+                            <option value="Ըմպելիքներ">Ըմպելիքներ</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Գին (Դ) *</label>
+                        <input type="number" id="price" required min="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Նկարագրություն</label>
+                        <textarea id="description" rows="3"></textarea>
+                    </div>
+
+                    
+                    <button type="submit" class="cta-btn" id="submit-btn">Ավելացնել</button>
+                    <button type="button" class="cta-btn delete-btn" id="cancel-btn" style="display:none;">Չեղարկել Խմբագրումը</button>
+
+                    <p id="form-message" class="message"></p>
+                </form>
+            </div>
+
+            <div>
+                <h2>Մենյուի Կառավարում</h2>
+                <table class="menu-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Անուն</th>
+                            <th>Կատեգորիա</th>
+                            <th>Գին (Դ)</th>
+                            <th>Գործողություն</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menu-list">
+                        </tbody>
+                </table>
+                <p id="list-message" class="message"></p>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        const adminContent = document.getElementById('admin-content');
+        const authCheck = document.getElementById('auth-check');
+        const adminInfo = document.getElementById('admin-info');
+        
+        const form = document.getElementById('menu-form');
+        const menuList = document.getElementById('menu-list');
+        const formMessageEl = document.getElementById('form-message');
+        const listMessageEl = document.getElementById('list-message');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        if (!user || user.role !== 'admin') {
+            authCheck.textContent = 'Մուտքի մերժում: Դուք ադմինիստրատոր չեք:';
+            setTimeout(() => window.location.href = '/', 3000); 
+        } else {
+            authCheck.style.display = 'none';
+            adminContent.style.display = 'grid';
+            adminInfo.textContent = `Բարի գալուստ, ${user.name} (${user.role})։`;
+            loadMenu(); 
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        async function loadMenu() {
+            listMessageEl.textContent = 'Բեռնում...';
+            try {
+                const res = await fetch('/api/menu'); 
+                const products = await res.json();
+                
+                menuList.innerHTML = ''; 
+                
+                products.forEach(p => {
+                    const row = menuList.insertRow();
+                    row.insertCell(0).textContent = p.id;
+                    row.insertCell(1).textContent = p.name;
+                    row.insertCell(2).textContent = p.category;
+                    row.insertCell(3).textContent = p.price + ' Դ';
+                    
+                    const actionsCell = row.insertCell(4);
+                    actionsCell.classList.add('action-btns');
+
+                    const editBtn = document.createElement('button');
+                    editBtn.textContent = 'Փոփոխել';
+                    editBtn.classList.add('cta-btn');
+                    editBtn.style.background = '#3498db';
+                    editBtn.onclick = () => editItem(p);
+                    actionsCell.appendChild(editBtn);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'Ջնջել';
+                    deleteBtn.classList.add('cta-btn', 'delete-btn');
+                    deleteBtn.onclick = () => deleteItem(p.id, p.name);
+                    actionsCell.appendChild(deleteBtn);
+                });
+                listMessageEl.textContent = `Ընդհանուր ${products.length} կետ`;
+
+            } catch (error) {
+                listMessageEl.textContent = 'Սխալ մենյուն բեռնելիս:';
+                listMessageEl.style.color = 'var(--error)';
+            }
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('item-id').value;
+            const isUpdate = !!id;
+            
+            const data = {
+                name: document.getElementById('name').value,
+                category: document.getElementById('category').value,
+                price: parseFloat(document.getElementById('price').value),
+                description: document.getElementById('description').value,
+            };
+
+            const url = isUpdate ? `/api/admin/menu/${id}` : '/api/admin/menu';
+            const method = isUpdate ? 'PUT' : 'POST';
+            
+            formMessageEl.textContent = isUpdate ? 'Թարմացում...' : 'Ավելացում...';
+            formMessageEl.style.color = 'var(--text)';
+            formMessageEl.style.backgroundColor = 'transparent';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+                
+                if (res.ok) {
+                    formMessageEl.textContent = json.message;
+                    formMessageEl.style.color = 'var(--success)';
+                    formMessageEl.style.backgroundColor = 'rgba(39, 174, 96, 0.1)';
+                    form.reset();
+                    resetFormState();
+                    loadMenu(); 
+                } else {
+                    formMessageEl.textContent = json.error || 'Գործողության սխալ։';
+                    formMessageEl.style.color = 'var(--error)';
+                    formMessageEl.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+                }
+
+            } catch (error) {
+                formMessageEl.textContent = 'Սերվերի հետ կապի սխալ։';
+                formMessageEl.style.color = 'var(--error)';
+                formMessageEl.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+            }
+        };
+
+        function editItem(item) {
+            formTitle.textContent = `Փոփոխել Կետը (ID: ${item.id})`;
+            submitBtn.textContent = 'Թարմացնել';
+            cancelBtn.style.display = 'inline-block';
+            
+            document.getElementById('item-id').value = item.id;
+            document.getElementById('name').value = item.name;
+            document.getElementById('category').value = item.category;
+            document.getElementById('price').value = item.price;
+            document.getElementById('description').value = item.description || '';
+        }
+        
+        cancelBtn.onclick = resetFormState;
+        function resetFormState() {
+            formTitle.textContent = 'Ավելացնել Նոր Կետ';
+            submitBtn.textContent = 'Ավելացնել';
+            cancelBtn.style.display = 'none';
+            document.getElementById('item-id').value = '';
+            form.reset();
+            formMessageEl.textContent = '';
+        }
+        
+        async function deleteItem(id, name) {
+            if (!confirm(`Վստա՞հ եք, որ ցանկանում եք ջնջել "${name}" կետը (ID: ${id}):`)) {
+                return;
+            }
+            
+            listMessageEl.textContent = 'Ջնջում...';
+            listMessageEl.style.color = 'var(--text)';
+            listMessageEl.style.backgroundColor = 'transparent';
+
+            try {
+                const res = await fetch(`/api/admin/menu/${id}`, {
+                    method: 'DELETE',
+                });
+                const json = await res.json();
+                
+                if (res.ok) {
+                    listMessageEl.textContent = json.message;
+                    listMessageEl.style.color = 'var(--success)';
+                    loadMenu();
+                } else {
+                    listMessageEl.textContent = json.error || 'Ջնջման սխալ։';
+                    listMessageEl.style.color = 'var(--error)';
+                }
+            } catch (error) {
+                listMessageEl.textContent = 'Սերվերի հետ կապի սխալ։';
+                listMessageEl.style.color = 'var(--error)';
+            }
+        }
+    </script>
+</body>
+</html>

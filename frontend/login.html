@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ofelya Karapetyan">
+    <meta name="description" content="Delicious coffee made with passion. Visit our cafe!">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Aroma սրճարան, սուրճ Երևան, թխվածք Երևան, սուրճ առաքում, սրճարան Կենտրոն, լատտե, կապուչինո, ամերիկանո, էսպրեսո, տիրամիսու, cheesecake Երևան, առցանց պատվեր սուրճ, սեղանի ամրագրում, բիզնես լանչ Երևան, հարսանյաց տորթեր">
+    <title>Մուտք / Գրանցում - Aroma</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6f4e37;
+            --primary-light: #8d6e5a;
+            --accent: #d35400;
+            --bg: #f8f5f2;
+            --card: #ffffff;
+            --text: #2c1e18;
+            --border: #e0d6cf;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a120f;
+            --card: #2d1f19;
+            --text: #f5e6e0;
+            --border: #4a3329;
+            --primary-light: #a07c63;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        nav {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .auth-card {
+            background: var(--card);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--primary);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            background: none;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--primary);
+        }
+
+        .auth-form {
+            padding: 2rem;
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.15);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        button[type="submit"]:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            min-height: 1.5rem;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        /* Toast Styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        .toast.warning {
+            background: #f39c12;
+        }
+
+        .toast.success {
+            background: #27ae60;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                margin: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">Theme</button>
+
+    <header>
+        <h1>Aroma Սրճարան</h1>
+        <nav>
+            <a href="/">Գլխավոր</a>
+            <a href="/menu">Մենյու</a>
+            <a href="/reserve">Ամրագրումներ</a>
+            <a href="/order">Զամբյուղ</a>
+             <a href="/login">Մուտք</a>
+        </nav>
+    </header>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Մուտք</button>
+                <button class="tab-btn" onclick="showTab('register')">Գրանցում</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <h2>Բարի գալուստ</h2>
+                <div class="form-group">
+                    <label>Էլ. փոստ</label>
+                    <input type="email" id="login-email" placeholder="example@mail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Գաղտնաբառ</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <h4>Admin:ani@gmail.com</h4>
+                <button type="submit">Մուտք գործել</button>
+                <p class="message" id="login-message"></p>
+            </form>
+
+            <form id="register-form" class="auth-form" style="display:none;">
+                <h2>Ստեղծել հաշիվ</h2>
+                <div class="form-group">
+                    <label>Անուն</label>
+                    <input type="text" id="first-name" placeholder="Արմեն" required>
+                </div>
+                <div class="form-group">
+                    <label>Ազգանուն</label>
+                    <input type="text" id="last-name" placeholder="Գրիգորյան" required>
+                </div>
+                <div class="form-group">
+                    <label>Էլ. փոստ</label>
+                    <input type="email" id="reg-email" placeholder="armen@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Գաղտնաբառ</label>
+                    <input type="password" id="reg-password" placeholder="Մին. 6 նշան" required>
+                </div>
+                <div class="form-group">
+                    <label>Հեռախոս (ըստ ցանկության)</label>
+                    <input type="tel" id="phone" placeholder="+374 99 123456">
+                </div>
+                <div class="input-group">
+                    <label for="address">Հասցե *</label>
+                    <input type="text" id="address" placeholder="Օրինակ՝ Կոմիտաս 23/1" required>
+                </div>
+                <button type="submit">Գրանցվել</button>
+                <p class="message" id="reg-message"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+       
+        // Թեմա
+        function toggleTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        }
+        // Բեռնել թեման
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.setAttribute('data-theme', 'dark');
+        }
+
+        // Տաբեր
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.style.display = 'none');
+            document.querySelector(`#${tab}-form`).style.display = 'block';
+            document.querySelector(`button[onclick="showTab('${tab}')"]`).classList.add('active');
+        }
+
+        // Գրանցում
+        document.getElementById('register-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                first_name: document.getElementById('first-name').value,
+                last_name: document.getElementById('last-name').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                phone_number: document.getElementById('phone').value || null,
+                delivery_address: document.getElementById('address').value.trim()
+            };
+
+            const res = await fetch('/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const json = await res.json();
+            const msg = document.getElementById('reg-message');
+            if (res.ok) {
+                msg.style.color = 'var(--success)';
+                msg.textContent = 'Հաջողությամբ գրանցվեց! Մուտք գործեք';
+                showToast('Հաջողությամբ գրանցվեց!', 'success');
+                setTimeout(() => showTab('login'), 1500);
+            } else {
+                msg.style.color = 'var(--error)';
+                msg.textContent = json.error || 'Սխալ';
+                showToast(json.error || 'Գրանցման սխալ', 'error');
+            }
+        };
+
+        // Մուտք
+        // Մուտք (public/login.html-ի <script>-ի ներսում)
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+
+            // !!! ԱՎԵԼԱՑՎԱԾ ԿՈԴ !!!
+            const data = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value
+            };
+            // !!! ԱՎԵԼԱՑՎԱԾ ԿՈԴԻ ԱՎԱՐՏ !!!
+
+            const res = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const json = await res.json();
+            const msg = document.getElementById('login-message');
+            if (res.ok) {
+                localStorage.setItem('user', JSON.stringify(json));
+                msg.style.color = 'var(--success)';
+                msg.textContent = `Բարի գալուստ, ${json.name}!`;
+
+                const redirectUrl = (json.role === 'admin') ? '/admin' : '/menu';
+
+                setTimeout(() => location.href = redirectUrl, 1000);
+            } else {
+                msg.style.color = 'var(--error)';
+                msg.textContent = json.error || 'Սխալ';
+            }
+        }
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user) {
+            const loginLink = document.querySelector('nav a[href="/login"]');
+            if (loginLink) loginLink.remove();
+
+            document.querySelector('nav').insertAdjacentHTML('beforeend', `
+                <span style="color:white;margin-left:1rem;font-weight:500;">${user.name}</span>
+                <button onclick="logout()" style="margin-left:0.5rem;background:#c0392b;color:white;border:none;padding:0.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:500;">Դուրս գալ</button>
+            `);
+
+            // Եթե user-ը մուտք է գործել, թաքցնում ենք ֆորմաները
+            const authContainer = document.querySelector('.auth-container');
+            authContainer.innerHTML = `
+                <div class="auth-card" style="padding: 2rem;">
+                    <h2>Դուք արդեն մուտք եք գործել որպես ${user.name}։</h2>
+                    <p style="text-align:center; margin-top:1rem;">
+                        <a href="/menu" style="color: var(--primary); font-weight: 600;">Շարունակել գնումները</a>
+                    </p>
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            // ԿԱՐԵՎՈՐ ՈՒՂՂՈՒՄ: Մաքրել զամբյուղը դուրս գալիս
+            localStorage.removeItem('cart');
+            location.reload();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+            <span>${message}</span>
+            <button class="close-btn" onclick="this.parentElement.remove()">&times;</button>
+        `;
+            if (container) container.appendChild(toast);
+
+            // Ավտոմատ ջնջում 3 վայրկյան հետո
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 3000);
+        }
+        
+    </script>
+    <div class="toast-container" id="toast-container"></div>
+</body>
+
+</html>

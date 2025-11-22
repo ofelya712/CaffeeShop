@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ofelya Karapetyan">
+    <meta name="description" content="Delicious coffee made with passion. Visit our cafe!">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Aroma սրճարան, սուրճ Երևան, թխվածք Երևան, սուրճ առաքում, սրճարան Կենտրոն, լատտե, կապուչինո, ամերիկանո, էսպրեսո, տիրամիսու, cheesecake Երևան, առցանց պատվեր սուրճ, սեղանի ամրագրում, բիզնես լանչ Երևան, հարսանյաց տորթեր">
+    <title>Սեղանի Ամրագրում - Aroma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Թեմայի Փոփոխականներ (Համապատասխանեցված Ձեր login.html-ին) */
+        :root {
+            --primary: #6f4e37;
+            --primary-light: #8d6e5a;
+            --accent: #d35400;
+            --bg: #f8f5f2;
+            --card: #ffffff;
+            --text: #2c1e18;
+            --border: #e0d6cf;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a120f;
+            --card: #2d1f19;
+            --text: #f5e6e0;
+            --border: #4a3329;
+            --primary-light: #a07c63;
+        }
+
+        /* Ընդհանուր ոճեր */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header ոճեր */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        nav {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s;
+        }
+
+        /* Ամրագրման Բովանդակություն */
+        .reservation-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .reservation-card {
+            background: var(--card);
+            border-radius: 20px;
+            width: 100%;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            padding: 2rem;
+            border: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        .reservation-card h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        select {
+            /* Ավելացրել ենք select-ի ոճերը */
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+            appearance: none;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.15);
+        }
+
+        .cta-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .cta-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            min-height: 1.5rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🔆</button>
+
+    <header>
+        <h1>Aroma Սրճարան</h1>
+        <nav>
+            <a href="/">Գլխավոր</a>
+            <a href="/menu">Մենյու</a>
+            <a href="/reserve">Ամրագրումներ</a>
+            <a href="/order">Զամբյուղ</a>
+            <a href="/history">Իմ Պատվերները</a>
+            <a href="/login">Մուտք</a>
+        </nav>
+    </header>
+
+    <main class="reservation-container">
+        <div class="reservation-card">
+            <h2>Սեղանի Ամրագրում</h2>
+
+            <p id="auth-message"
+                style="text-align: center; color: var(--error); font-weight: 600; margin-bottom: 1.5rem;">
+                Խնդրում ենք <a href="/login" style="color: var(--primary); font-weight: 600;">մուտք գործել</a> կամ
+                գրանցվել՝ ամրագրում կատարելու համար։
+            </p>
+
+            <form id="reservation-form" style="display:none;">
+                <div class="form-group">
+                    <label for="name">Ամրագրման Անուն *</label>
+                    <input type="text" id="name" required placeholder="Մուտքագրեք Ձեր Անուն Ազգանունը">
+                </div>
+
+                <div class="form-group">
+                    <label for="table_choice">Ընտրեք Սեղան *</label>
+                    <select id="table_choice" required>
+                        <option value="" disabled selected>-- Ընտրեք Սեղան --</option>
+                        <option value="Սեղան №1 – Պատուհանի մոտ">Սեղան №1 – Պատուհանի մոտ</option>
+                        <option value="Սեղան №2 – Կենտրոնում">Սեղան №2 – Կենտրոնում</option>
+                        <option value="Սեղան №3 – Բազմոցով">Սեղան №3 – Բազմոցով</option>
+                        <option value="Սեղան №4 – Անկյունային">Սեղան №4 – Անկյունային</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="datetime">Ամսաթիվ և Ժամ *</label>
+                    <input type="datetime-local" id="datetime" required>
+                </div>
+                <div class="form-group">
+                    <label for="people">Անձիք * (1 - 10)</label>
+                    <input type="number" id="people" min="1" max="10" value="2" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Հեռախոսահամար</label>
+                    <input type="text" id="phone" placeholder="Օրինակ՝ 099123456 (ըստ ցանկության)">
+                </div>
+
+                <button type="submit" class="cta-btn">Ամրագրել Սեղան</button>
+                <p id="reservation-message" class="message"></p>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // --- Թեմայի ԼՈԳԻԿԱ (նույնը) ---
+
+        
+        // --- ԱՄՐԱԳՐՄԱՆ ԼՈԳԻԿԱ (ԹԱՐՄԱՑՎԱԾ) ---
+        const user = JSON.parse(localStorage.getItem('user'));
+        const form = document.getElementById('reservation-form');
+        const messageEl = document.getElementById('reservation-message');
+        const authMessageEl = document.getElementById('auth-message');
+
+        // Մուտք գործած օգտատիրոջ համար նախնականացում
+        if (user) {
+            authMessageEl.style.display = 'none';
+            form.style.display = 'block';
+
+            const nav = document.querySelector('header nav');
+            const loginLink = nav.querySelector('a[href="/login"]');
+            if (loginLink) loginLink.remove();
+            nav.insertAdjacentHTML('beforeend', `
+            <span style="color:white;margin-left:1.5rem;font-weight:500;">${user.name}</span>
+            <button onclick="logout()" style="margin-left:0.5rem;background:#c0392b;color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-weight:500;">Դուրս գալ</button>
+        `);
+            document.getElementById('name').value = user.name + (user.surname ? ' ' + user.surname : '');
+
+        } else {
+            form.style.display = 'none';
+            authMessageEl.style.display = 'block';
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('cart');
+            location.reload();
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+
+            if (!user) return;
+
+            // Ֆորմատավորել DATETIME-ը MySQL-ի համար
+            const rawDateTime = document.getElementById('datetime').value;
+            const mysqlDateTime = rawDateTime ? rawDateTime.replace('T', ' ') + ':00' : null;
+
+            // Ստանում ենք ընտրված սեղանի նկարագրությունը table_choice-ից
+            const selectedTable = document.getElementById('table_choice').value;
+
+            const data = {
+                user_id: user.id,
+                reservation_name: document.getElementById('name').value,
+                phone_number: document.getElementById('phone').value,
+                number_of_people: parseInt(document.getElementById('people').value),
+                date_time: mysqlDateTime,
+                table_number: selectedTable
+            };
+
+            // Ամսաթվի/ժամի վալիդացիա
+            if (new Date(rawDateTime) < new Date()) {
+                messageEl.textContent = 'Ամսաթիվն ու ժամը չեն կարող անցյալում լինել։';
+                messageEl.style.color = 'var(--error)';
+                messageEl.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    messageEl.textContent = json.message + ' Շնորհակալություն, կվերահղվեք գլխավոր էջ։';
+                    messageEl.style.color = 'var(--success)';
+                    messageEl.style.backgroundColor = 'rgba(39, 174, 96, 0.1)';
+
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+
+                } else {
+                    if (res.status === 409) {
+                        messageEl.textContent = json.error;
+                        messageEl.style.color = '#e67e22';
+                        messageEl.style.backgroundColor = 'rgba(230, 126, 34, 0.1)';
+                    } else {
+                        messageEl.textContent = json.error || 'Ամրագրման սխալ։';
+                        messageEl.style.color = 'var(--error)';
+                        messageEl.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+                    }
+                }
+            } catch (error) {
+                messageEl.textContent = 'Սերվերի հետ կապի սխալ։';
+                messageEl.style.color = 'var(--error)';
+                messageEl.style.backgroundColor = 'rgba(231, 76, 60, 0.1)';
+            }
+        };
+        function toggleTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            document.querySelector('.theme-toggle').textContent = isDark ? '🔆' : '🌙';
+        }
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.body.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.setAttribute('data-theme', 'dark');
+        }
+        document.querySelector('.theme-toggle').textContent = document.body.getAttribute('data-theme') === 'dark' ? '🌙' : '🔆';
+
+    </script>
+</body>
+
+</html>

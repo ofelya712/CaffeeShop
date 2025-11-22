@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ofelya Karapetyan">
+    <meta name="description" content="Delicious coffee made with passion. Visit our cafe!">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Aroma սրճարան, սուրճ Երևան, թխվածք Երևան, սուրճ առաքում, սրճարան Կենտրոն, լատտե, կապուչինո, ամերիկանո, էսպրեսո, տիրամիսու, cheesecake Երևան, առցանց պատվեր սուրճ, սեղանի ամրագրում, բիզնես լանչ Երևան, հարսանյաց տորթեր">
+    <title>Ապրանք - Aroma</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .product-container { max-width: 1000px; margin: 2rem auto; padding: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+        .product-image img { width: 100%; height: 450px; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .product-info h1 { font-size: 2.5rem; color: #6f4e37; margin-bottom: 1rem; }
+        .price { font-size: 2rem; color: #d35400; font-weight: bold; margin: 1rem 0; }
+        .description { font-size: 1.1rem; line-height: 1.8; color: #555; margin-bottom: 2rem; }
+
+        .reviews-section { margin-top: 4rem; }
+        .review-form { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .stars { font-size: 2rem; cursor: pointer; }
+        .stars span:hover, .stars span.active { color: #f1c40f; }
+        .review { background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .review-header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600; }
+        .review-stars { color: #f1c40f; }
+        .no-reviews { text-align: center; color: #999; padding: 3rem; font-size: 1.2rem; }
+
+        @media (max-width: 768px) {
+            .product-container { grid-template-columns: 1fr; }
+            .product-image img { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Aroma Սրճարան</h1>
+        <nav>
+            <a href="/">Գլխավոր</a>
+            <a href="/menu">Մենյու</a>
+            <a href="/reserve">Ամրագրումներ</a>
+            <a href="/order">Զամբյուղ</a>
+            <a href="/login">Մուտք</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="product-container">
+            <div class="product-image">
+                <img id="product-img" src="" alt="">
+            </div>
+            <div class="product-info">
+                <h1 id="product-name"></h1>
+                <p class="price" id="product-price"></p>
+                <p class="description" id="product-desc"></p>
+                <button class="add-btn" id="add-to-cart">Ավելացնել զամբյուղ</button>
+            </div>
+        </div>
+
+        <div class="reviews-section product-container">
+            <div class="review-form">
+                <h3>Թողեք Ձեր կարծիքը</h3>
+                <div class="stars" id="rating-stars">
+                    <span data-value="1">★</span>
+                    <span data-value="2">★</span>
+                    <span data-value="3">★</span>
+                    <span data-value="4">★</span>
+                    <span data-value="5">★</span>
+                </div>
+                <textarea id="comment" placeholder="Գրեք Ձեր մեկնաբանությունը..." rows="4" style="width:100%;margin-top:1rem;padding:1rem;border-radius:8px;border:1px solid #ddd;"></textarea>
+                <button class="add-btn" id="submit-review" style="margin-top:1rem;">Ուղարկել</button>
+                <p id="review-message" style="margin-top:1rem;"></p>
+            </div>
+
+            <div id="reviews-list">
+                <h3>Կարծիքներ</h3>
+                <div id="reviews-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!productId) {
+            document.body.innerHTML = "<h2 style='text-align:center;margin:3rem;color:#e74c3c;'>Ապրանքը չի գտնվել</h2>";
+        }
+
+        // Բեռնել ապրանքի տվյալները
+        async function loadProduct() {
+            const res = await fetch(`/api/menu`);
+            const products = await res.json();
+            const product = products.find(p => p.id == productId);
+            if (!product) return alert("Ապրանքը չի գտնվել");
+
+            document.getElementById('product-name').textContent = product.name;
+            document.getElementById('product-price').textContent = Number(product.price).toLocaleString() + " Դ";
+            document.getElementById('product-desc').textContent = product.description || "Նկարագրություն չկա";
+            document.getElementById('product-img').src = `/images/${product.id}.jpg`;
+            document.getElementById('product-img').onerror = () => this.src = 'https://placehold.co/600x450/6f4e37/ffffff?text=' + encodeURIComponent(product.name);
+
+            document.getElementById('add-to-cart').onclick = () => {
+                if (!user) return location.href = '/login';
+                let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                const existing = cart.find(i => i.id == product.id);
+                if (existing) existing.quantity++;
+                else cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+                localStorage.setItem('cart', JSON.stringify(cart));
+                alert(`${product.name} — ավելացվեց զամբյուղում`);
+            };
+        }
+
+        // Աստղիկներ
+        let selectedRating = 0;
+        document.querySelectorAll('#rating-stars span').forEach(star => {
+            star.addEventListener('click', () => {
+                selectedRating = star.dataset.value;
+                document.querySelectorAll('#rating-stars span').forEach((s, i) => {
+                    s.classList.toggle('active', i < selectedRating);
+                });
+            });
+        });
+
+        // Ուղարկել մեկնաբանություն
+        document.getElementById('submit-review').onclick = async () => {
+            if (!user) return location.href = '/login';
+            if (!selectedRating) return document.getElementById('review-message').textContent = "Խնդրում ենք ընտրել գնահատական";
+
+            const comment = document.getElementById('comment').value.trim();
+            if (!comment) return document.getElementById('review-message').textContent = "Գրեք մեկնաբանություն";
+
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    customer_id: user.id,
+                    product_id: productId,
+                    rating: selectedRating,
+                    comment: comment
+                })
+            });
+
+            const json = await res.json();
+            document.getElementById('review-message').style.color = res.ok ? '#27ae60' : '#e74c3c';
+            document.getElementById('review-message').textContent = json.message || json.error;
+
+            if (res.ok) {
+                document.getElementById('comment').value = '';
+                selectedRating = 0;
+                document.querySelectorAll('#rating-stars span').forEach(s => s.classList.remove('active'));
+                loadReviews();
+            }
+        };
+
+        // Բեռնել մեկնաբանությունները
+        async function loadReviews() {
+            const res = await fetch(`/api/reviews/product/${productId}`);
+            const reviews = await res.json();
+
+            const container = document.getElementById('reviews-container');
+            if (reviews.length === 0) {
+                container.innerHTML = '<p class="no-reviews">Դեռևս ոչ մի կարծիք չկա։ Դուք կարող եք լինել առաջինը</p>';
+                return;
+            }
+
+            container.innerHTML = reviews.map(r => `
+                <div class="review">
+                    <div class="review-header">
+                        <span>${r.user_name || 'Անանուն'}</span>
+                        <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+                    </div>
+                    <p>${r.comment}</p>
+                    <small style="color:#999;">${new Date(r.created_at).toLocaleString('hy-AM')}</small>
+                </div>
+            `).join('');
+        }
+
+        loadProduct();
+        loadReviews();
+          function toggleTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            document.querySelector('.theme-toggle').textContent = isDark ? '🔆' : '🌙';
+        }
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.body.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.setAttribute('data-theme', 'dark');
+        }
+        document.querySelector('.theme-toggle').textContent = document.body.getAttribute('data-theme') === 'dark' ? '🌙' : '🔆';
+
+    </script>
+</body>
+</html>

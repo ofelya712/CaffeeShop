@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ofelya Karapetyan">
+    <meta name="description" content="Delicious coffee made with passion. Visit our cafe!">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Aroma սրճարան, սուրճ Երևան, թխվածք Երևան, սուրճ առաքում, սրճարան Կենտրոն, լատտե, կապուչինո, ամերիկանո, էսպրեսո, տիրամիսու, cheesecake Երևան, առցանց պատվեր սուրճ, սեղանի ամրագրում, բիզնես լանչ Երևան, հարսանյաց տորթեր">
+    <title>Մենյու - Aroma</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        .toast.warning {
+            background: #f39c12;
+        }
+
+        .toast.success {
+            background: #27ae60;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .description {
+            color: #777;
+            font-size: 0.95rem;
+            margin: 0.8rem 0;
+            line-height: 1.5;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 16px 0;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 16px;
+            border: 2px solid var(--border);
+        }
+
+        .qty-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: var(--primary);
+            color: #6f4e37;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover {
+            background: var(--primary-light);
+            transform: scale(1.15);
+        }
+
+        .qty-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-width: 60px;
+            color: var(--text);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: #6f4e37;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Aroma Սրճարան</h1>
+        <nav>
+            <a href="/">Գլխավոր</a>
+            <a href="/menu">Մենյու</a>
+            <a href="/reserve">Ամրագրումներ</a>
+            <a href="/order">Զամբյուղ</a>
+            <a href="/login">Մուտք</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Մեր Մենյուն</h2>
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-category="all">Բոլորը</button>
+            <button class="filter-btn" data-category="Սուրճ">Սուրճ</button>
+            <button class="filter-btn" data-category="Թխվածքներ">Թխվածքներ</button>
+            <button class="filter-btn" data-category="Ըմպելիքներ">Ըմպելիքներ</button>
+        </div>
+        <div id="products" class="products-grid"></div>
+    </main>
+
+  <script>
+// Թեմա և Toast (մնում է նույնը, բայց կարճացրել եմ)
+function showToast(msg, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${msg}</span><button class="close-btn" onclick="this.parentElement.remove()">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// Զամբյուղի համակարգ
+function getCart() {
+    return JSON.parse(localStorage.getItem('cart') || '[]');
+}
+
+function saveCart(cart) {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartBadge();
+    updateAllTempQuantities(); // թարմացնում է − + ցուցիչները
+}
+
+function updateCartBadge() {
+    const total = getCart().reduce((s, i) => s + i.quantity, 0);
+    document.querySelectorAll('nav a[href="/order"], nav a[href="/order.html"]').forEach(a => {
+        let badge = a.querySelector('.badge');
+        if (!badge) {
+            badge = document.createElement('sup');
+            badge.className = 'badge';
+            badge.style.cssText = 'background:#e74c3c;color:white;border-radius:12px;padding:2px 7px;font-size:0.7rem;margin-left:5px;';
+            a.appendChild(badge);
+        }
+        badge.textContent = total > 0 ? total : '';
+    });
+}
+
+// Ցույց է տալիս ժամանակավոր քանակը − + կոճակների մոտ (ոչ թե զամբյուղի քանակը)
+const tempQuantities = {}; // { productId: քանակ }
+
+function updateAllTempQuantities() {
+    Object.keys(tempQuantities).forEach(id => {
+        const el = document.getElementById(`qty-${id}`);
+        if (el) el.textContent = tempQuantities[id] || 0;
+    });
+}
+
+// − + կոճակները մենյուում (միայն ժամանակավոր փոխում են)
+function changeTempQuantity(id, change, event) {
+    event.stopPropagation();
+    if (!user) {
+        showToast('Խնդրում ենք մուտք գործել', 'warning');
+        setTimeout(() => location.href = '/login', 1500);
+        return;
+    }
+
+    tempQuantities[id] = Math.max(0, (tempQuantities[id] || 0) + change);
+    document.getElementById(`qty-${id}`).textContent = tempQuantities[id];
+
+    // Եթե 0 է՝ մաքրում ենք, որ չմնա հիշողությունում
+    if (tempQuantities[id] === 0) delete tempQuantities[id];
+}
+
+// «Ավելացնել զամբյուղ» — միայն այստեղ է ավելանում զամբյուղում
+function addToCart(id) {
+    if (!user) {
+        showToast('Խնդրում ենք մուտք գործել', 'warning');
+        setTimeout(() => location.href = '/login', 1500);
+        return;
+    }
+
+    const qty = tempQuantities[id] || 0;
+    if (qty === 0) {
+        showToast('Ընտրեք քանակ', 'warning');
+        return;
+    }
+
+    let cart = getCart();
+    const existing = cart.find(i => i.id == id);
+
+    if (existing) {
+        existing.quantity += qty;
+    } else {
+        const card = document.querySelector(`[onclick="addToCart(${id})"]`).closest('.card');
+        const name = card.querySelector('h3').textContent;
+        const price = parseInt(card.querySelector('.price').textContent.replace(/\D/g, ''));
+        cart.push({ id, name, price, quantity: qty });
+    }
+
+    saveCart(cart);
+    delete tempQuantities[id]; // մաքրում ենք ժամանակավոր քանակը
+    document.getElementById(`qty-${id}`).textContent = '0';
+    showToast('Ավելացվեց զամբյուղում!', 'success');
+}
+
+// Էջի բեռնում
+const user = JSON.parse(localStorage.getItem('user'));
+const container = document.getElementById('products');
+let allProducts = [];
+
+fetch('/api/menu')
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(products => {
+        allProducts = products;
+        renderProducts(products);
+        updateCartBadge();
+    })
+    .catch(() => container.innerHTML = '<p style="text-align:center;color:var(--error);">Սխալ մենյու բեռնելիս</p>');
+
+// Ֆիլտրեր
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.category;
+        const filtered = cat === 'all' ? allProducts : allProducts.filter(p => p.category === cat);
+        renderProducts(filtered);
+    };
+});
+
+function renderProducts(products) {
+    container.innerHTML = products.length === 0
+        ? '<p style="text-align:center;color:#999;">Ապրանքներ չեն գտնվել</p>'
+        : '';
+
+    products.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+            <img src="/images/${p.id}.jpg" alt="${p.name}"
+                 onerror="this.src='https://placehold.co/400x300/6f4e37/ffffff?text=${encodeURIComponent(p.name)}'"
+                 style="cursor:pointer;border-radius:16px;" 
+                 onclick="location.href='/product.html?id=${p.id}'">
+
+            <div class="card-body">
+                <h3 style="cursor:pointer;" onclick="location.href='/product.html?id=${p.id}'">${p.name}</h3>
+                <p class="description">${p.description || 'Համեղ և թարմ պատրաստված'}</p>
+                <p class="price">${Number(p.price).toLocaleString()} Դ</p>
+
+                <div class="quantity-controls">
+                    <button class="qty-btn minus" onclick="changeTempQuantity(${p.id}, -1, event)">−</button>
+                    <span class="qty-display" id="qty-${p.id}">0</span>
+                    <button class="qty-btn plus" onclick="changeTempQuantity(${p.id}, 1, event)">+</button>
+                </div>
+
+                <button class="add-to-cart-btn" onclick="addToCart(${p.id})">
+                    Ավելացնել զամբյուղ
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+</script>
+    <div class="toast-container" id="toast-container"></div>
+</body>
+
+</html>
